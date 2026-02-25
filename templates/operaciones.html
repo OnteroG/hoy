@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operaciones</title>
+  <meta name="theme-color" content="#1e3c72">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 40px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 350px;
+    }
+
+    h2 {
+      color: #cce0ff;
+      margin-bottom: 25px;
+      font-size: 24px;
+    }
+
+    input[type="number"] {
+      width: 120px;
+      padding: 12px;
+      margin: 10px 5px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    button {
+      background-color: #1c74d1;
+      color: white;
+      padding: 12px 25px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #1059a3;
+      transform: scale(1.05);
+    }
+
+    h3 {
+      margin-top: 20px;
+      color: #cce0ff;
+    }
+
+    a {
+      display: inline-block;
+      text-decoration: none;
+      background-color: #1c74d1;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    a:hover {
+      background-color: #1059a3;
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 400px) {
+      .container {
+        width: 90%;
+        padding: 30px 20px;
+      }
+      input[type="number"] {
+        width: 90px;
+        font-size: 14px;
+        padding: 10px;
+      }
+      button, a {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>➕ Operaciones</h2>
+
+    <input type="number" id="a" placeholder="Número 1">
+    <input type="number" id="b" placeholder="Número 2">
+    <br>
+    <button onclick="sumar()">Sumar</button>
+
+    <h3 id="resultado"></h3>
+
+    <a href="/">⬅ Volver</a>
+  </div>
+
+  <script>
+    function sumar() {
+      let a = Number(document.getElementById("a").value);
+      let b = Number(document.getElementById("b").value);
+      document.getElementById("resultado").innerText = "Resultado: " + (a + b);
+    }
+  </script>
+</body>
+</html>
+

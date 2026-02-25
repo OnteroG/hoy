@@ -1,0 +1,42 @@
+
+body{
+    margin:0;
+    font-family: Arial;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    color:white;
+}
+
+/* Contenedor tipo APP */
+.app{
+    max-width:420px;
+    margin:20px auto;
+    padding:20px;
+    background: rgba(0,0,0,0.2);
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+    text-align:center;
+}
+
+/* Botones */
+.btn{
+    display:block;
+    width:90%;
+    margin:15px auto;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#ff9800;
+    color:white;
+    font-size:16px;
+    text-decoration:none;
+}
+
+.btn:hover{background:#e68900;}
+
+input{
+    width:90%;
+    padding:12px;
+    margin:8px;
+    border-radius:10px;
+    border:none;
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar</title>
+</head>
+<body style="font-family:Arial;background:#0d47a1;color:white;text-align:center;">
+  <h2>✏️ Editar registro</h2>
+
+  <div style="background:white;color:black;width:90%;max-width:520px;margin:auto;padding:20px;border-radius:10px;">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <input type="text" name="nombre" value="{{ dato['nombre'] }}" required style="padding:10px;margin:5px;border-radius:5px;border:none;width:90%;"><br>
+      <input type="number" name="cantidad" value="{{ dato['cantidad'] }}" required style="padding:10px;margin:5px;border-radius:5px;border:none;width:90%;"><br>
+
+      <button type="submit" style="padding:10px;margin:5px;border-radius:5px;border:none;background:#1976d2;color:white;cursor:pointer;width:95%;">Guardar</button>
+    </form>
+
+    <br>
+    <a href="/registros" style="color:#1976d2;">⬅ Volver</a>
+  </div>
+</body>
+</html>
+

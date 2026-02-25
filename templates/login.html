@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+</head>
+<body style="font-family:Arial;background:#0d47a1;color:white;text-align:center;">
+  <h2>🔐 Login</h2>
+
+  <div style="background:white;color:black;width:90%;max-width:420px;margin:auto;padding:20px;border-radius:10px;">
+    <form method="POST" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+
+      <input type="text" name="usuario" placeholder="Usuario" required style="padding:10px;margin:5px;border-radius:5px;border:none;width:90%;"><br>
+      <input type="password" name="password" placeholder="Contraseña" required style="padding:10px;margin:5px;border-radius:5px;border:none;width:90%;"><br>
+
+      <button type="submit" style="padding:10px;margin:5px;border-radius:5px;border:none;background:#1976d2;color:white;cursor:pointer;width:95%;">Entrar</button>
+    </form>
+
+    <p style="margin-top:10px;">
+      ¿No tienes cuenta? <a href="/registro">Regístrate</a>
+    </p>
+  </div>
+</body>
+</html>

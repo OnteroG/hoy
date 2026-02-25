@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registros</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body{
+      font-family: Arial;
+      background: #0d47a1;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .box{
+      background: white;
+      color: black;
+      width: 90%;
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    input, button{
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button{
+      background: #1976d2;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover{
+      background: #0d47a1;
+    }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td{
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+    }
+
+    a{
+      text-decoration: none;
+      margin: 3px;
+      font-weight: bold;
+    }
+
+    .editar{ color: green; }
+
+    .top-btn{
+      margin-top: 10px;
+    }
+
+    .danger-btn{
+      background: none;
+      border: none;
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+    }
+
+    .danger-btn:hover{
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2 style="margin-top:20px;">📋 Gestión de Registros</h2>
+
+  <div class="box">
+
+    <!-- AGREGAR -->
+    <form method="POST" action="/registros">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="text" name="nombre" placeholder="Nombre" required>
+      <input type="number" name="cantidad" placeholder="Cantidad" required>
+      <button type="submit">➕ Agregar</button>
+    </form>
+
+    <!-- BUSCAR -->
+    <form method="POST" action="/buscar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="text" name="nombre" placeholder="Buscar por nombre">
+      <button type="submit">🔍 Buscar</button>
+    </form>
+
+    <!-- DESCARGAS -->
+    <div class="top-btn">
+      <a href="/descargar_txt"><button type="button">📄 Descargar TXT</button></a>
+      <a href="/descargar_csv"><button type="button">📊 Descargar CSV</button></a>
+    </div>
+
+    <!-- TABLA -->
+    <table>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+      </tr>
+
+      {% for fila in datos %}
+      <tr>
+        <td>{{ fila['id'] }}</td>
+        <td>{{ fila['nombre'] }}</td>
+        <td>{{ fila['cantidad'] }}</td>
+        <td>
+          <a class="editar" href="/editar/{{ fila['id'] }}">Editar</a>
+          |
+          <form method="POST" action="/eliminar/{{ fila['id'] }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="danger-btn" type="submit">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+  </div>
+
+  <br>
+  <a href="/operaciones" style="color:white;">➕ Operaciones</a> |
+  <a href="/api" style="color:white;">🌐 API</a> |
+  <a href="/logout" style="color:white;">🚪 Salir</a>
+
+</body>
+</html>
+

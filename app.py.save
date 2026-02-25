@@ -1,0 +1,344 @@
+
+from flask import Flask, render_template, request, redirect, jsonify, Response, session
+from werkzeug.security import generate_password_hash, check_password_hash
+import sqlite3
+
+app = Flask(__name__)
+app.secret_key = "clave_super_segura_2026"
+
+# ================================
+# BASE DE DATOS REGISTROS
+# ================================
+
+def guardar_registro(nombre, cantidad):
+    conn = sqlite3.connect("app.db")
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO registros (nombre, cantidad) VALUES (?, ?)",
+        (nombre, cantidad)
+    )
+    conn.commit()
+    conn.close()
+
+
+def obtener_registros():
+    conn = sqlite3.connect("app.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM registros")
+    datos = cursor.fetchall()
+    conn.close()
+    return datos
+
+
+def eliminar_registro(id):
+    conn = sqlite3.connect("app.db")
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM registros WHERE id = ?", (id,))
+    conn.commit()
+    conn.close()
+
+
+def buscar_registros(nombre):
+    conn = sqlite3.connect("app.db")
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM registros WHERE nombre LIKE ?",
+        ('%' + nombre + '%',)
+    )
+    datos = cursor.fetchall()
+    conn.close()
+    return datos
+
+
+def actualizar_registro(id, nombre, cantidad):
+    conn = sqlite3.connect("app.db")
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE registros SET nombre = ?, cantidad = ? WHERE id = ?",
+        (nombre, cantidad, id)
+    )
+    conn.commit()
+    conn.close()
+
+# ================================
+# AUTENTICACIÓN
+# ================================
+
+@app.route("/registro", methods=["GET", "POST"])
+def registro_usuario():
+    if request.method == "POST":
+        usuario = request.form["usuario"]
+        password = request.form["password"]
+
+        if len(usuario) < 3:
+            return "Usuario inválido"
+
+        password_hash = generate_password_hash(password)
+
+        conn = sqlite3.connect("app.db")
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO usuarios (usuario, password, rol) VALUES (?, ?, ?)",
+            (usuario, password_hash, "user")
+        )
+        conn.commit()
+        conn.close()
+
+        return redirect("/login")
+
+    return """
+    <h2>Registro</h2>
+    <form method='POST'>
+        Usuario: <input type='text' name='usuario'><br>
+        Contraseña: <input type='password' name='password'><br>
+        <button type='submit'>Registrar</button>
+    </form>
+    """
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        usuario = request.form["usuario"]
+        password = request.form["password"]
+
+        conn = sqlite3.connect("app.db")
+        cursor = conn.cursor()
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        usuario = request.form["usuario"]
+        password = request.form["password"]
+
+        conn = sqlite3.connect("app.db")
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT * FROM usuarios WHERE usuario = ?",
+            (usuario,)
+        )
+
+        user = cursor.fetchone()
+        conn.close()
+
+        if user and check_password_hash(user[2], password):
+            session["usuario_id"] = user[0]
+            session["rol"] = user[3]
+            return redirect("/registros")
+
+        return "Credenciales incorrectas"
+
+    return render_template("login.html")
+
+        cursor.execute("SELECT * FROM usuarios WHERE usuario = ? AND password = ?", (usuario,password)
+
+        user = cursor.fetchone()
+        conn.close()
+
+        if user and check_password_hash(user[2], password):
+            session["usuario_id"] = user[0]
+            session["rol"] = user[3]
+            return redirect("/registros")
+
+        return "Credenciales incorrectas"
+
+    return """
+    <h2>Login</h2>
+    <form method='POST'>
+        Usuario: <input type='text' name='usuario'><br>
+        Contraseña: <input type='password' name='password'><br>
+        <button type='submit'>Entrar</button>
+    </form>
+    """
+
+
+@app.route("/logout")
+def logout():@app.route("/registro", methods=["GET", "POST"])
+def registro():
+    if request.method == "POST":
+        usuario = request.form["usuario"]
+        password = request.form["password"]
+
+        password_hash = generate_password_hash(password)
+
+        conn = sqlite3.connect("app.db")
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "INSERT INTO usuarios (usuario, password, rol) VALUES (?, ?, ?)",
+            (usuario, password_hash, "usuario")
+        )
+
+        conn.commit()
+        conn.close()
+
+        return redirect("/login")
+
+    return render_template("registro.html")
+    session.clear()
+    return redirect("/login")
+
+# ================================
+# PROTEGER RUTAS
+# ================================
+
+def protegido():
+    if "usuario_id" not in session:
+        return False
+    return True
+
+# ================================
+# RUTAS WEB
+# ================================
+
+@app.route("/")
+def index():
+    return redirect("/registros")
+
+
+@app.route("/registros", methods=["GET", "POST"])
+def registros():
+
+    if not protegido():
+        return redirect("/login")
+
+    if request.method == "POST":
+        nombre = request.form["nombre"]
+        cantidad = request.form["cantidad"]
+
+        if len(nombre) < 2:
+            return "Nombre inválido"
+
+        guardar_registro(nombre, cantidad)
+        return redirect("/registros")
+
+    datos = obtener_registros()
+    return render_template("registros.html", datos=datos)
+
+
+@app.route("/eliminar/<int:id>")
+def eliminar(id):
+    if not protegido():
+        return redirect("/login")
+
+    eliminar_registro(id)
+    return redirect("/registros")
+
+
+@app.route("/buscar", methods=["POST"])
+def buscar():
+    if not protegido():
+        return redirect("/login")
+
+    nombre = request.form["nombre"]
+    datos = buscar_registros(nombre)
+    return render_template("registros.html", datos=datos)
+
+
+@app.route("/editar/<int:id>", methods=["GET", "POST"])
+def editar(id):
+
+    if not protegido():
+        return redirect("/login")
+
+    if request.method == "POST":
+        nombre = request.form["nombre"]
+        cantidad = request.form["cantidad"]
+        actualizar_registro(id, nombre, cantidad)
+        return redirect("/registros")
+
+    conn = sqlite3.connect("app.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM registros WHERE id = ?", (id,))
+    dato = cursor.fetchone()
+    conn.close()
+
+    return render_template("editar.html", dato=dato)
+
+
+@app.route("/operaciones")
+def operaciones():
+    if not protegido():
+        return redirect("/login")
+
+    return render_template("operaciones.html")
+
+
+@app.route("/api")
+def api():
+    if not protegido():
+        return redirect("/login")
+
+    return render_template("api.html")
+
+# ================================
+# API JSON PROTEGIDA
+# ================================
+
+@app.route("/api/registros")
+def api_registros():
+
+    if not protegido():
+        return jsonify({"error": "No autorizado"}), 403
+
+    datos = obtener_registros()
+
+    lista = []
+    for fila in datos:
+        lista.append({
+            "id": fila[0],
+            "nombre": fila[1],
+            "cantidad": fila[2]
+        })
+
+    return jsonify(lista)
+
+# ================================
+# DESCARGAS PROTEGIDAS
+# ================================
+
+@app.route("/descargar_txt")
+def descargar_txt():
+
+    if not protegido():
+        return redirect("/login")
+
+    datos = obtener_registros()
+
+
+    contenido = "ID\tNombre\tCantidad\n"
+    for fila in datos:
+        contenido += f"{fila[0]}\t{fila[1]}\t{fila[2]}\n"
+
+    return Response(
+        contenido,
+        mimetype="text/plain",
+        headers={"Content-Disposition": "attachment;filename=registros.txt"}
+    )
+
+
+@app.route("/descargar_csv")
+def descargar_csv():
+
+    if not protegido():
+        return redirect("/login")
+
+    datos = obtener_registros()
+
+    contenido = "ID,Nombre,Cantidad\n"
+    for fila in datos:
+        contenido += f"{fila[0]},{fila[1]},{fila[2]}\n"
+
+    return Response(
+        contenido,
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment;filename=registros.csv"}
+    )
+
+# ================================
+# INICIO SERVIDOR
+# ================================
+
+if __name__ == "__main__":
+    print("Servidor iniciado...")
+    app.run(host="0.0.0.0", port=5000, debug=True)
